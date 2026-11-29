@@ -28,7 +28,12 @@
                 </td>
                 <td class="text-end">
                     <a href="{{ url_for('editar_carrera', id=carrera['id']) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                    <form action="{{ url_for('eliminar_carrera', id=carrera['id']) }}" method="post" class="d-inline"
+      onsubmit="return confirm('¿Eliminar esta carrera?');">
+    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+</form>
                 </td>
+                
             </tr>
             {% else %}
             <tr>

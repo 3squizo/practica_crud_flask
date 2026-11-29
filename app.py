@@ -33,9 +33,9 @@ def crear_carrera():
             flash("Carrera creada correctamente.", "success")
             return redirect(url_for("listar_carreras"))
 
-        return render_template("carreras/form.html", carrera=request.form)
+        return render_template("carreras/form.html", carrera=request.form, titulo="Nueva carrera")
 
-    return render_template("carreras/form.html")   
+    return render_template("carreras/form.html", titulo="Nueva carrera")   
 
 
 @app.route("/carreras/<int:id>/editar", methods=["GET", "POST"])
@@ -64,6 +64,20 @@ def editar_carrera(id):
         return render_template("carreras/form.html", carrera=request.form, titulo="Editar carrera")
 
     return render_template("carreras/form.html", carrera=carrera, titulo="Editar carrera")
+
+@app.route("/carreras/<int:id>/eliminar", methods=["POST"])
+def eliminar_carrera(id):
+    carrera = db.obtener_carrera(id)
+    if carrera is None:
+        abort(404)
+
+    if db.contar_estudiantes_de_carrera(id) > 0:
+        flash("No se puede eliminar: la carrera tiene estudiantes inscritos.", "warning")
+    else:
+        db.eliminar_carrera(id)
+        flash("Carrera eliminada correctamente.", "success")
+
+    return redirect(url_for("listar_carreras"))
 
 
 
