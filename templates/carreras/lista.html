@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Carreras</h1>
+
+<table>
+    <tr>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Estudiantes</th>
+    </tr>
+
+    {% for carrera in carreras %}
+    <tr>
+        <td>{{ carrera["nombre"] }}</td>
+        <td>{{ carrera["descripcion"] }}</td>
+        <td>{{ carrera["total_estudiantes"] }}</td>
+    </tr>
+    {% endfor %}
+</table>
+</body>
+</html>
