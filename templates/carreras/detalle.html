@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{{ carrera["nombre"] }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">{{ carrera["nombre"] }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('editar_carrera', id=carrera['id']) }}" class="btn btn-outline-secondary">Editar</a>
+        <a href="{{ url_for('listar_carreras') }}" class="btn btn-outline-primary">Volver</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h6 text-muted">Descripción</h2>
+        <p class="mb-0">{{ carrera["descripcion"] or "Sin descripción." }}</p>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Estudiantes ({{ estudiantes|length }})</h2>
+
+<div class="card shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Apellido</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for estudiante in estudiantes %}
+            <tr>
+                <td>{{ estudiante["apellido"] }}</td>
+                <td>{{ estudiante["nombre"] }}</td>
+                <td>{{ estudiante["correo"] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="text-center text-muted py-4">Esta carrera no tiene estudiantes.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

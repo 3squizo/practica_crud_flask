@@ -27,6 +27,7 @@
                     <span class="badge text-bg-secondary">{{ carrera["total_estudiantes"] }}</span>
                 </td>
                 <td class="text-end">
+                    <a href="{{ url_for('detalle_carrera', id=carrera['id']) }}" class="btn btn-sm btn-outline-primary">Ver</a>
                     <a href="{{ url_for('editar_carrera', id=carrera['id']) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
                     <form action="{{ url_for('eliminar_carrera', id=carrera['id']) }}" method="post" class="d-inline"
                         onsubmit="return confirm('¿Eliminar esta carrera?');">

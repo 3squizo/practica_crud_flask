@@ -81,6 +81,14 @@ def eliminar_carrera(id):
 
     return redirect(url_for("listar_carreras"))
 
+@app.route("/carreras/<int:id>")
+def detalle_carrera(id):
+    carrera = db.obtener_carrera(id)
+    if carrera is None:
+        abort(404)
+    return render_template("carreras/detalle.html", carrera=carrera,
+                           estudiantes=db.estudiantes_de_carrera(id))
+
 # Estudiantes
 
 @app.route("/estudiantes")
@@ -189,6 +197,13 @@ def eliminar_estudiante(id):
     db.eliminar_estudiante(id)
     flash("Estudiante eliminado correctamente.", "success")
     return redirect(url_for("listar_estudiantes"))
+
+
+# pagina de error 
+
+@app.errorhandler(404)
+def pagina_no_encontrada(error):
+    return render_template("404.html"), 404
 
 
 if __name__ == "__main__":
