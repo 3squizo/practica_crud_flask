@@ -1,5 +1,6 @@
 from flask import Flask, redirect, url_for, render_template, request, flash, abort
 import re
+import math
 
 import db
 
@@ -84,8 +85,27 @@ def eliminar_carrera(id):
 
 @app.route("/estudiantes")
 def listar_estudiantes():
-    return render_template("estudiantes/lista.html", estudiantes=db.listar_estudiantes())
+    busqueda = request.args.get("q", "").strip()
+    carrera_id = request.args.get("carrera_id", "")
+    carrera_id = int(carrera_id) if carrera_id.isdigit() else None
+    pagina = request.args.get("pagina", 1, type=int)
 
+    total = db.contar_estudiantes(busqueda, carrera_id)
+    total_paginas = max(1, math.ceil(total / db.POR_PAGINA))
+    pagina = min(max(pagina, 1), total_paginas)
+
+    estudiantes = db.listar_estudiantes(busqueda, carrera_id, pagina)
+
+    return render_template(
+        "estudiantes/lista.html",
+        estudiantes=estudiantes,
+        carreras=db.listar_carreras(),
+        busqueda=busqueda,
+        carrera_id=carrera_id,
+        pagina=pagina,
+        total_paginas=total_paginas,
+        total=total,
+    )
 
 PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
