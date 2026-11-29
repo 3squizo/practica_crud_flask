@@ -1,4 +1,5 @@
 from flask import Flask, redirect, url_for, render_template, request, flash, abort
+import re
 
 import db
 
@@ -79,10 +80,95 @@ def eliminar_carrera(id):
 
     return redirect(url_for("listar_carreras"))
 
+# Estudiantes
+
+@app.route("/estudiantes")
+def listar_estudiantes():
+    return render_template("estudiantes/lista.html", estudiantes=db.listar_estudiantes())
 
 
+PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+@app.route("/estudiantes/nuevo", methods=["GET", "POST"])
+def crear_estudiante():
+    carreras = db.listar_carreras()
+
+    if request.method == "POST":
+        nombre = request.form["nombre"].strip()
+        apellido = request.form["apellido"].strip()
+        correo = request.form["correo"].strip()
+        carrera_id = request.form.get("carrera_id", "")
+
+        if not nombre or not apellido or not correo:
+            flash("Nombre, apellido y correo son obligatorios.", "danger")
+        elif len(nombre) > 80 or len(apellido) > 80:
+            flash("El nombre y el apellido no pueden tener más de 80 caracteres.", "danger")
+        elif len(correo) > 120:
+            flash("El correo no puede tener más de 120 caracteres.", "danger")
+        elif not PATRON_CORREO.match(correo):
+            flash("El correo no tiene un formato válido.", "danger")
+        elif not carrera_id.isdigit() or db.obtener_carrera(int(carrera_id)) is None:
+            flash("Debe elegir una carrera válida.", "danger")
+        elif db.existe_correo(correo):
+            flash("Ya existe un estudiante con ese correo.", "danger")
+        else:
+            db.crear_estudiante(nombre, apellido, correo, int(carrera_id))
+            flash("Estudiante creado correctamente.", "success")
+            return redirect(url_for("listar_estudiantes"))
+
+        return render_template("estudiantes/form.html", estudiante=request.form,
+                               carreras=carreras, titulo="Nuevo estudiante")
+
+    return render_template("estudiantes/form.html", carreras=carreras, titulo="Nuevo estudiante")
+
+
+@app.route("/estudiantes/<int:id>/editar", methods=["GET", "POST"])
+def editar_estudiante(id):
+    estudiante = db.obtener_estudiante(id)
+    if estudiante is None:
+        abort(404)
+
+    carreras = db.listar_carreras()
+
+    if request.method == "POST":
+        nombre = request.form["nombre"].strip()
+        apellido = request.form["apellido"].strip()
+        correo = request.form["correo"].strip()
+        carrera_id = request.form.get("carrera_id", "")
+
+        if not nombre or not apellido or not correo:
+            flash("Nombre, apellido y correo son obligatorios.", "danger")
+        elif len(nombre) > 80 or len(apellido) > 80:
+            flash("El nombre y el apellido no pueden tener más de 80 caracteres.", "danger")
+        elif len(correo) > 120:
+            flash("El correo no puede tener más de 120 caracteres.", "danger")
+        elif not PATRON_CORREO.match(correo):
+            flash("El correo no tiene un formato válido.", "danger")
+        elif not carrera_id.isdigit() or db.obtener_carrera(int(carrera_id)) is None:
+            flash("Debe elegir una carrera válida.", "danger")
+        elif db.existe_correo(correo, excluir_id=id):
+            flash("Ya existe un estudiante con ese correo.", "danger")
+        else:
+            db.actualizar_estudiante(id, nombre, apellido, correo, int(carrera_id))
+            flash("Estudiante actualizado correctamente.", "success")
+            return redirect(url_for("listar_estudiantes"))
+
+        return render_template("estudiantes/form.html", estudiante=request.form,
+                               carreras=carreras, titulo="Editar estudiante")
+
+    return render_template("estudiantes/form.html", estudiante=estudiante,
+                           carreras=carreras, titulo="Editar estudiante")
+
+
+@app.route("/estudiantes/<int:id>/eliminar", methods=["POST"])
+def eliminar_estudiante(id):
+    if db.obtener_estudiante(id) is None:
+        abort(404)
+
+    db.eliminar_estudiante(id)
+    flash("Estudiante eliminado correctamente.", "success")
+    return redirect(url_for("listar_estudiantes"))
 
 
 if __name__ == "__main__":
