@@ -16,7 +16,6 @@ def obtener_conexion():
 #CARRERAS
 
 def listar_carreras():
-    """Todas las carreras con la cantidad de estudiantes de cada una."""
     conexion = obtener_conexion()
     cursor = conexion.cursor(dictionary=True)
     try:
@@ -37,7 +36,6 @@ def listar_carreras():
 
 
 def obtener_carrera(id):
-    """Devuelve una carrera o None si no existe."""
     conexion = obtener_conexion()
     cursor = conexion.cursor(dictionary=True)
     try:
@@ -52,8 +50,6 @@ def obtener_carrera(id):
 
 
 def existe_nombre_carrera(nombre, excluir_id=None):
-    """True si ya hay otra carrera con ese nombre.
-    excluir_id sirve al editar, para no compararse consigo misma."""
     conexion = obtener_conexion()
     cursor = conexion.cursor(dictionary=True)
     try:
@@ -70,7 +66,6 @@ def existe_nombre_carrera(nombre, excluir_id=None):
 
 
 def contar_estudiantes_de_carrera(id):
-    """Cuántos estudiantes tiene una carrera (para no eliminarla si tiene)."""
     conexion = obtener_conexion()
     cursor = conexion.cursor(dictionary=True)
     try:
@@ -136,7 +131,6 @@ def eliminar_carrera(id):
 #ESTUDIANTES
 
 def _armar_filtros(busqueda, carrera_id):
-    """Arma el WHERE del buscador y el filtro, siempre con parámetros."""
     condiciones = []
     params = []
     if busqueda:
@@ -151,7 +145,6 @@ def _armar_filtros(busqueda, carrera_id):
 
 
 def listar_estudiantes(busqueda="", carrera_id=None, pagina=1):
-    """Estudiantes con el nombre de su carrera, con búsqueda, filtro y paginación."""
     where, params = _armar_filtros(busqueda, carrera_id)
     offset = (pagina - 1) * POR_PAGINA
 
@@ -174,7 +167,6 @@ def listar_estudiantes(busqueda="", carrera_id=None, pagina=1):
 
 
 def contar_estudiantes(busqueda="", carrera_id=None):
-    """Total de estudiantes que cumplen la búsqueda (para calcular las páginas)."""
     where, params = _armar_filtros(busqueda, carrera_id)
 
     conexion = obtener_conexion()
@@ -191,7 +183,6 @@ def contar_estudiantes(busqueda="", carrera_id=None):
 
 
 def obtener_estudiante(id):
-    """Devuelve un estudiante o None si no existe."""
     conexion = obtener_conexion()
     cursor = conexion.cursor(dictionary=True)
     try:
@@ -207,7 +198,6 @@ def obtener_estudiante(id):
 
 
 def estudiantes_de_carrera(carrera_id):
-    """Estudiantes de una carrera (para la página de detalle)."""
     conexion = obtener_conexion()
     cursor = conexion.cursor(dictionary=True)
     try:
@@ -223,7 +213,6 @@ def estudiantes_de_carrera(carrera_id):
 
 
 def existe_correo(correo, excluir_id=None):
-    """True si otro estudiante ya usa ese correo."""
     conexion = obtener_conexion()
     cursor = conexion.cursor(dictionary=True)
     try:
